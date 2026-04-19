@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Информационная система «Абитуриент»</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Информационная система «Абитуриент»</h1>
+      <p>Демонстрационный учебный стенд приемной кампании.</p>
+    </header>
+
+    <section>
+      <h2>Статистика приемной кампании</h2>
+      <div class="stats-grid">
+        <article><strong>{{ stats.applicants_total }}</strong><span>Абитуриенты</span></article>
+        <article><strong>{{ stats.documents_total }}</strong><span>Документы</span></article>
+        <article><strong>{{ stats.programs_total }}</strong><span>Направления</span></article>
+        <article><strong>{{ stats.applications_total }}</strong><span>Заявления</span></article>
+      </div>
+      <div class="columns">
+        <div>
+          <h3>По статусам</h3>
+          <ul>
+            {% for status, count in stats.applications_by_status.items() %}
+            <li>{{ status }}: {{ count }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div>
+          <h3>По направлениям</h3>
+          <ul>
+            {% for program, count in stats.applications_by_program.items() %}
+            <li>{{ program }}: {{ count }}</li>
+            {% else %}
+            <li>Заявления отсутствуют.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Регистрация абитуриента</h2>
+      <form method="post" action="/web/applicants" class="form-grid">
+        <input name="full_name" placeholder="ФИО" required>
+        <input name="phone" placeholder="Телефон" required>
+        <input name="email" type="email" placeholder="Email" required>
+        <button type="submit">Создать абитуриента</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Добавление документа</h2>
+      <form method="post" action="/web/documents" class="form-grid">
+        <select name="applicant_id" required>
+          <option value="" disabled selected>Выберите абитуриента</option>
+          {% for a in applicants %}
+          <option value="{{ a.id }}">{{ a.full_name }}</option>
+          {% endfor %}
+        </select>
+        <input name="doc_type" placeholder="Тип документа" value="Паспорт" required>
+        <input name="doc_number" placeholder="Серия и номер" required>
+        <input name="issued_by" placeholder="Кем выдан">
+        <input type="date" name="issue_date">
+        <button type="submit">Добавить документ</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Создание заявления</h2>
+      <form method="post" action="/web/applications" class="form-grid">
+        <select name="applicant_id" required>
+          <option value="" disabled selected>Абитуриент</option>
+          {% for a in applicants %}
+          <option value="{{ a.id }}">{{ a.full_name }}</option>
+          {% endfor %}
+        </select>
+        <select name="program_id" required>
+          <option value="" disabled selected>Направление</option>
+          {% for p in programs %}
+          <option value="{{ p.id }}">{{ p.code }} — {{ p.title }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Создать заявление</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Фильтрация заявлений</h2>
+      <form method="get" action="/" class="form-grid">
+        <select name="status_filter">
+          <option value="">Все статусы</option>
+          {% for st in statuses %}
+          <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+        <select name="program_filter">
+          <option value="">Все направления</option>
+          {% for p in programs %}
+          <option value="{{ p.id }}" {% if program_filter == p.id %}selected{% endif %}>{{ p.code }} — {{ p.title }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Применить фильтр</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Список абитуриентов</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>ФИО</th>
+            <th>Телефон</th>
+            <th>Email</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in applicants %}
+          <tr>
+            <td>{{ a.id }}</td>
+            <td>{{ a.full_name }}</td>
+            <td>{{ a.phone }}</td>
+            <td>{{ a.email }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4">Записи отсутствуют.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Список заявлений и изменение статуса</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Абитуриент</th>
+            <th>Направление</th>
+            <th>Текущий статус</th>
+            <th>Изменить</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+          <tr>
+            <td>{{ app.id }}</td>
+            <td>{{ app.applicant.full_name }}</td>
+            <td>{{ app.program.code }} — {{ app.program.title }}</td>
+            <td>{{ app.status }}</td>
+            <td>
+              <form method="post" action="/web/applications/{{ app.id }}/status" class="inline-form">
+                <select name="status_value" required>
+                  {% for st in statuses %}
+                  <option value="{{ st }}" {% if st == app.status %}selected{% endif %}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit">Обновить</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">Заявления отсутствуют.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

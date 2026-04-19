@@ -1,0 +1,26 @@
+# Виртуальные окружения
+.venv/
+venv/
+
+# Python кеш и артефакты
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Локальные настройки
+.env
+.idea/
+.vscode/
+
+# Базы данных и логи
+*.sqlite3
+*.db
+*.log
+
+# Сборка
+build/
+dist/
