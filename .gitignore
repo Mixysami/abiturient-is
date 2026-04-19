@@ -24,3 +24,5 @@ __pycache__/
 # Сборка
 build/
 dist/
+abiturient-is/
+abiturient-is-copy/
